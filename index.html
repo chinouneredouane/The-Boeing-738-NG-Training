@@ -119,13 +119,23 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .install b{color:var(--accent)}
 .install .x{float:right;background:none;border:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
 .share{display:inline-block;width:18px;height:18px;vertical-align:-3px}
-.offline{font-size:11px;color:var(--green);font-family:ui-monospace,monospace;display:none}
+.net{font-size:11px;font-family:ui-monospace,"SF Mono",Menlo,monospace;padding:4px 8px;border-radius:12px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;cursor:pointer;background:none}
+.net.ready{color:var(--green);border-color:rgba(61,220,132,.5)}
+.net.off{color:var(--amber);border-color:rgba(255,179,64,.5)}
+.sheet{position:fixed;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top));z-index:60;background:#1b232e;border:1px solid #2b4560;border-radius:14px;padding:16px;font-size:14px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:420px;margin-left:auto}
+.sheet.show{display:block}
+.sheet h4{margin:0 0 8px;font-size:15px}
+.sheet ul{padding-left:18px;margin:8px 0}
+.sheet .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;background:#1d3347;border:1px solid var(--accent);border-radius:12px;padding:10px 14px;font-size:14px;display:none;gap:10px;align-items:center}
+.toast.show{display:flex}
 </style>
 </head>
 <body>
 <div class="top">
   <button class="menuBtn" id="menuBtn" aria-label="Open chapters">☰</button>
   <h1><span>737 NG</span> FCTM · Study</h1>
+  <button class="net" id="net" aria-label="Offline status">…</button>
   <div class="prog"><span id="progTxt">0/8</span><div class="bar"><i id="progBar"></i></div></div>
 </div>
 <div class="wrap">
@@ -137,6 +147,8 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
   <main id="main"></main>
 </div>
 
+<div class="sheet" id="sheet"><h4 id="sheetT">Offline status</h4><div id="sheetB"></div><div class="row"><button class="btn" id="dl">Save for offline now</button><button class="btn ghost" id="sheetX">Close</button></div></div>
+<div class="toast" id="toast"><span>New version available.</span><button class="btn" id="upd" style="padding:6px 12px">Update</button></div>
 <div class="install" id="install"><button class="x" id="installX" aria-label="Close">×</button><b>Install on your iPhone</b><br>Tap <svg class="share" viewBox="0 0 24 24" fill="none" stroke="#4cc2ff" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg> <b>Share</b> in Safari, then <b>Add to Home Screen</b>. It will open full-screen and work offline.</div>
 <script>
 const CH = [
@@ -652,7 +664,63 @@ $("#backdrop").onclick=closeNav;
 document.addEventListener("click",e=>{if(e.target.closest("#navList .navItem"))closeNav()});
 route();
 
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+/* ---------- Offline support ---------- */
+const OFF={ready:false,files:0,total:0,persist:null};
+const netBtn=document.getElementById("net");
+function standalone(){return window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches}
+async function checkCache(){
+  if(!("caches" in window)){OFF.ready=false;return paint()}
+  try{
+    const names=await caches.keys();const name=names.find(n=>n.startsWith("fctm-"));
+    if(!name){OFF.ready=false;return paint()}
+    const c=await caches.open(name);const keys=await c.keys();
+    const need=["index.html","sw.js","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
+    const have=need.filter(f=>keys.some(k=>k.url.endsWith("/"+f)));
+    OFF.files=have.length;OFF.total=need.length;OFF.ready=have.length===need.length;
+  }catch(e){OFF.ready=false}
+  paint();
+}
+function paint(){
+  const online=navigator.onLine;
+  netBtn.className="net "+(OFF.ready?"ready":"")+(online?"":" off");
+  netBtn.textContent=online?(OFF.ready?"✓ Offline ready":"⇣ Saving…"):(OFF.ready?"✈ Offline":"⚠ Offline");
+  const b=document.getElementById("sheetB");
+  b.innerHTML=`<ul>
+   <li>Connection: <b>${online?"online":"offline"}</b></li>
+   <li>App saved on this device: <b style="color:${OFF.ready?"var(--green)":"var(--amber)"}">${OFF.ready?"yes — works in flight":"not yet ("+OFF.files+"/"+(OFF.total||6)+" files)"}</b></li>
+   <li>Installed on home screen: <b>${standalone()?"yes":"no — Share → Add to Home Screen"}</b></li>
+   <li>Storage protected: <b>${OFF.persist===true?"yes":OFF.persist===false?"best effort":"n/a"}</b></li></ul>
+   <div style="color:var(--muted);font-size:13px">Before a flight: open the app once while online and check for <b style="color:var(--green)">✓ Offline ready</b>. Quiz progress is saved on this phone and works without a connection.</div>`;
+}
+netBtn.onclick=()=>{paint();document.getElementById("sheet").classList.toggle("show")};
+document.getElementById("sheetX").onclick=()=>document.getElementById("sheet").classList.remove("show");
+document.getElementById("dl").onclick=async()=>{
+  const btn=document.getElementById("dl");btn.textContent="Saving…";
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const ch=new MessageChannel();
+    const done=new Promise(r=>{ch.port1.onmessage=e=>r(e.data);setTimeout(()=>r({ok:false}),15000)});
+    reg.active.postMessage({type:"precache"},[ch.port2]);
+    const res=await done; btn.textContent=res.ok?"Saved ✓":"Needs connection — retry";
+  }catch(e){btn.textContent="Needs connection — retry"}
+  checkCache();
+};
+window.addEventListener("online",paint);window.addEventListener("offline",paint);
+if("serviceWorker" in navigator){
+  window.addEventListener("load",async()=>{
+    try{
+      const reg=await navigator.serviceWorker.register("sw.js");
+      navigator.serviceWorker.ready.then(()=>setTimeout(checkCache,400));
+      const showUpdate=w=>{const t=document.getElementById("toast");t.classList.add("show");document.getElementById("upd").onclick=()=>w.postMessage({type:"skip"})};
+      if(reg.waiting&&navigator.serviceWorker.controller)showUpdate(reg.waiting);
+      reg.addEventListener("updatefound",()=>{const w=reg.installing;w&&w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)showUpdate(w);if(w.state==="activated")checkCache()})});
+      let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded){reloaded=true;location.reload()}});
+      if(navigator.onLine)reg.update().catch(()=>{});
+    }catch(e){paint()}
+  });
+  if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(p=>p?true:navigator.storage.persist()).then(p=>{OFF.persist=p;paint()}).catch(()=>{})}
+}else{paint()}
+checkCache();
 (function(){
   const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
