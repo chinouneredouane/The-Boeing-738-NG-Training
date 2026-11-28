@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>737 FCTM Study</title>
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="737 FCTM">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#0d1117;--panel:#141a22;--panel2:#1b232e;--line:#273241;--text:#e6edf3;--muted:#8b98a8;
+  --accent:#4cc2ff;--amber:#ffb340;--green:#3ddc84;--red:#ff5f56;--magenta:#e07cff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;line-height:1.55}
+a{color:var(--accent)}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+/* layout */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));background:rgba(13,17,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 span{color:var(--accent)}
+.menuBtn{display:none;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;font-size:16px;cursor:pointer}
+.prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.bar{width:110px;height:6px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--green));width:0;transition:width .4s}
+.wrap{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 52px)}
+nav{border-right:1px solid var(--line);background:var(--panel);padding:14px 10px;position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto}
+.search{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px;margin-bottom:10px}
+.navItem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--text);text-decoration:none}
+.navItem:hover{background:var(--panel2)}
+.navItem.active{background:#1d3347;box-shadow:inset 3px 0 0 var(--accent)}
+.navNum{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;background:var(--panel2);color:var(--muted);flex:none}
+.navItem.done .navNum{background:var(--green);color:#06210f}
+.navItem small{display:block;color:var(--muted);font-size:11px}
+.subnav{margin:2px 0 8px 46px;border-left:1px solid var(--line);padding-left:8px}
+.subnav a{display:block;font-size:12.5px;color:var(--muted);text-decoration:none;padding:3px 0}
+.subnav a:hover{color:var(--accent)}
+main{padding:28px clamp(16px,4vw,56px) 80px;max-width:980px;width:100%}
+.eyebrow{font-family:ui-monospace,"SF Mono",Menlo,monospace;color:var(--accent);font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+h2.chTitle{font-size:clamp(24px,4vw,34px);margin:6px 0 10px;line-height:1.2}
+.lead{color:#c3cfdb;font-size:16px;margin-bottom:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.chip{font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:20px;color:var(--muted);cursor:pointer;background:none;font-family:inherit}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+details.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+details.sec summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary::after{content:"+";font-family:ui-monospace,"SF Mono",Menlo,monospace;color:var(--accent);font-size:18px}
+details.sec[open] summary::after{content:"–"}
+details.sec[open] summary{border-bottom:1px solid var(--line)}
+.secBody{padding:6px 20px 16px}
+.secBody ul{padding-left:20px;margin:10px 0}
+.secBody li{margin:6px 0}
+.tip{border-left:3px solid var(--amber);background:rgba(255,179,64,.07);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14px}
+.tip b{color:var(--amber)}
+.warn{border-left-color:var(--red);background:rgba(255,95,86,.07)}
+.warn b{color:var(--red)}
+mark{background:none;color:var(--amber);font-weight:600}
+.hl{background:rgba(76,194,255,.25);color:inherit;border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+td.v{font-family:ui-monospace,"SF Mono",Menlo,monospace;color:var(--green);white-space:nowrap}
+.kn{margin:26px 0}
+.kn h3,.quiz h3{font-size:18px;margin:0 0 6px}
+/* quiz */
+.quiz{margin-top:34px;background:linear-gradient(180deg,#152332,#121a24);border:1px solid #2b4560;border-radius:14px;padding:22px}
+.quiz .qhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q:first-of-type{border-top:none}
+.qtext{font-weight:600;margin-bottom:10px}
+.qtext .n{font-family:ui-monospace,"SF Mono",Menlo,monospace;color:var(--accent);margin-right:6px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer;transition:.15s}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt.correct{border-color:var(--green);background:rgba(61,220,132,.12)}
+.opt.wrong{border-color:var(--red);background:rgba(255,95,86,.12)}
+.opt[disabled]{cursor:default}
+.expl{display:none;font-size:13.5px;color:#c3cfdb;margin-top:8px;padding:10px 12px;background:var(--bg);border-radius:8px}
+.expl.show{display:block}
+.score{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:14px;color:var(--muted)}
+.result{display:none;margin-top:14px;padding:14px 16px;border-radius:10px;font-weight:600}
+.result.show{display:block}
+.result.pass{background:rgba(61,220,132,.12);border:1px solid var(--green)}
+.result.fail{background:rgba(255,179,64,.1);border:1px solid var(--amber)}
+.btn{background:var(--accent);color:#04121c;border:none;border-radius:9px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:28px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;text-decoration:none;color:var(--text);transition:.15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card .eyebrow{font-size:11px}
+.card h4{margin:6px 0 4px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:13px}
+.card .st{margin-top:10px;font-size:12px;font-family:ui-monospace,"SF Mono",Menlo,monospace;color:var(--muted)}
+.card .st.ok{color:var(--green)}
+.disclaimer{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+.backdrop{display:none}
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  .menuBtn{display:block}
+  nav{position:fixed;left:0;top:52px;width:86%;max-width:320px;z-index:30;transform:translateX(-105%);transition:transform .25s}
+  nav.open{transform:none}
+  .backdrop.show{display:block;position:fixed;inset:52px 0 0 0;background:rgba(0,0,0,.5);z-index:25}
+  .bar{width:60px}
+}
+
+main{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+.opt,.btn,.chip,.navItem{touch-action:manipulation}
+@media (max-width:860px){nav{top:calc(52px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}.backdrop.show{inset:calc(52px + env(safe-area-inset-top)) 0 0 0}}
+.install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;background:#1b232e;border:1px solid #2b4560;border-radius:14px;padding:14px 16px;font-size:14px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.install.show{display:block}
+.install b{color:var(--accent)}
+.install .x{float:right;background:none;border:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.share{display:inline-block;width:18px;height:18px;vertical-align:-3px}
+.offline{font-size:11px;color:var(--green);font-family:ui-monospace,monospace;display:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="menuBtn" id="menuBtn" aria-label="Open chapters">☰</button>
+  <h1><span>737 NG</span> FCTM · Study</h1>
+  <div class="prog"><span id="progTxt">0/8</span><div class="bar"><i id="progBar"></i></div></div>
+</div>
+<div class="wrap">
+  <nav id="nav">
+    <input class="search" id="search" placeholder="Search topics (e.g. V1, flare, holding)…">
+    <div id="navList"></div>
+  </nav>
+  <div class="backdrop" id="backdrop"></div>
+  <main id="main"></main>
+</div>
+
+<div class="install" id="install"><button class="x" id="installX" aria-label="Close">×</button><b>Install on your iPhone</b><br>Tap <svg class="share" viewBox="0 0 24 24" fill="none" stroke="#4cc2ff" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg> <b>Share</b> in Safari, then <b>Add to Home Screen</b>. It will open full-screen and work offline.</div>
+<script>
+const CH = [
+{
+ id:"ch1", n:1, title:"General Information", short:"Philosophy, speeds, callouts, automation",
+ lead:"Techniques that are not tied to one phase of flight: how the flight deck is designed to be used, maneuver speed margins, approach speed additives, callouts, automation use and weather.",
+ sections:[
+  {t:"Flight deck & operational philosophy", b:`<ul>
+   <li>The flight deck is designed so the crew can see the airplane state, act on it, and back each other up. Automation is a tool to reduce workload, not a replacement for crew awareness.</li>
+   <li>Both pilots monitor; if automation is <b>not performing as expected</b>, the crew must take positive control (disconnect / downgrade the mode) without delay.</li>
+   <li><b>Positive transfer of control:</b> there must always be a clear understanding of who is flying. Use a standard verbal exchange and make sure the receiving pilot knows the airplane state before taking over.</li>
+   <li>Headsets are recommended below 10,000 ft — relying on the flight deck speaker reduces efficiency and alertness.</li></ul>`},
+  {t:"Maneuver speeds & margins", b:`<ul>
+   <li><b>Flap maneuver speed</b> = recommended speed during takeoff/approach in a given flap setting. Gives <mark>full maneuver capability: 40° bank (25° + 15° overshoot)</mark> to stick shaker near airport altitude.</li>
+   <li><b>Top of the amber band</b> (minimum maneuver speed): flaps-down = full maneuver capability. Flaps-up: full capability up to ~10,000 ft; reduced but adequate between 10,000–20,000 ft; above ~20,000 ft it shows the speed giving <mark>1.3 g to low-speed buffet</mark>.</li>
+   <li>Load factor vs bank (level, constant speed): <mark>1.1 g ≈ 25°, 1.3 g ≈ 40°, 2.0 g ≈ 60°</mark>.</li>
+   <li>Limit bank to <mark>15° until V2 + 15 kt</mark> after takeoff; V2 + 15 gives 40° capability with takeoff flaps; V2 alone gives at least 30° (15° + 15° overshoot).</li></ul>`},
+  {t:"Command speed & approach wind additives", b:`<ul>
+   <li>With autothrottle on, set command speed to <mark>VREF + 5 kt</mark>.</li>
+   <li>Manual thrust: add <b>½ of the reported steady headwind component + the full gust increment</b> to VREF. Estimate ½ headwind as 50% of wind for a direct headwind, 35% at 45°, zero at 90°.</li>
+   <li>Minimum additive 5 kt; maximum approach speed is the lower of <mark>VREF + 15 kt</mark> or landing flap placard − 5 kt.</li>
+   <li>Example: wind 360/20G30 on Rwy 36 → 10 + 10 = VREF + 20 → capped at VREF + 15.</li>
+   <li>When a non-normal checklist already specifies an additive (e.g. VREF15 + 10), the wind additive should not exceed 5 kt in some cases — check the checklist wording.</li></ul>`},
+  {t:"Callouts", b:`<ul>
+   <li>Recommended callouts support CRM: each pilot backs up the other. They differ from <i>procedural</i> callouts found in FCOM.</li>
+   <li>Climb/descent: “<b>1,000 FEET TO LEVEL OFF</b>”, “<b>10,000 FEET</b>”/“FL100”.</li>
+   <li>Approach: <b>1,000 FEET</b>, <b>500 FEET</b>, “<b>APPROACHING MINIMUMS</b>” at 100 ft above DA(H)/MDA(H), then “MINIMUMS”. Automated GPWS voice callouts (e.g. 100, 50, 30 ft) may replace PM callouts if acknowledged by PF.</li>
+   <li>Significant deviations below 500 ft AFE must be called by the PM.</li></ul>`},
+  {t:"Displays: EFB, FPV, VSD", b:`<ul>
+   <li><b>EFB taxi map</b>: never fixate — direct visual observation out the window is the primary taxi reference. Heading-up map requires GPS position.</li>
+   <li><b>Flight Path Vector</b> shows where the airplane is actually going (flight path angle and drift). Useful for visual approaches; it is <i>not</i> a glide-path indication on its own, and should not be referenced to the pitch limit indicator.</li>
+   <li><b>VSD</b>: helps achieve a stabilized approach (1,000/500 ft checks). For visual approaches without published GP a 3° reference line is displayed.</li></ul>`},
+  {t:"Cold temperature & icing", b:`<ul>
+   <li>In very cold temperatures (<mark>−30 °C / −22 °F or colder</mark>) true altitude can be well below indicated — errors can exceed 1,000 ft. Apply cold-temperature corrections; consider them between 0 °C and −30 °C too.</li>
+   <li>Follow icing procedures: engine/wing anti-ice as required; conservative practice in ground and flight icing.</li></ul>`},
+  {t:"Automation (AFDS) guidelines", b:`<ul>
+   <li>Autothrottle use is recommended in takeoff and climb (auto or manual flight) and in all other phases when engaged with the autopilot. A/T <b>ARM</b> mode is normally not recommended (no speed protection).</li>
+   <li>Announce MCP selections (“HEADING 170 SET”). PF must be aware of every change; both pilots monitor FMA and FMC.</li>
+   <li>LNAV/VNAV recommended. Without VNAV: <mark>LVL CHG for changes ≥ 1,000 ft, V/S for &lt; 1,000 ft</mark>.</li>
+   <li>MCP altitude setting in VNAV descents: set the next constraint you will actually be cleared to (e.g. set 13,200 ft once you're confirmed at/above FL190 at that waypoint).</li></ul>`},
+  {t:"FMC & RNAV", b:`<ul>
+   <li>Any FMC CDU change by one pilot is verified by the other; guidance must be monitored after every change.</li>
+   <li>RNAV/RNP: fly published procedures from the database; ANP reflects only FMC position accuracy. XTK should normally not exceed <mark>1.0 × RNP</mark> — if unable, revert to other navigation.</li>
+   <li>Use weather radar and terrain display whenever adverse weather or terrain may exist, and at all times in non-radar environments.</li></ul>`},
+  {t:"Incapacitation, rain/hail, turbulence", b:`<ul>
+   <li><b>Pilot incapacitation:</b> take control, check essential controls/switches, engage autopilot, declare an emergency, use cabin crew to restrain the pilot (seat full aft, harness lock), prepare for landing.</li>
+   <li>Avoid moderate-to-heavy rain, hail or sleet — it can affect engine operation.</li>
+   <li><b>Severe turbulence:</b> fly turbulent air penetration speed, wings level, attitude indicator as primary; don't chase altitude or airspeed; avoid large thrust changes; delay flap extension.</li></ul>`}
+ ],
+ numbers:[["Bank capability at flap maneuver speed","40° (25+15)"],["Bank limit after takeoff until","V2 + 15 kt → 15°"],["Autothrottle approach command speed","VREF + 5"],["Max wind-corrected approach speed","VREF + 15"],["Cold temp. correction threshold","−30 °C"],["LVL CHG vs V/S","≥ 1,000 ft / < 1,000 ft"]],
+ quiz:[
+  {q:"At flaps-up maneuver speed near airport altitude, what maneuver capability is provided to stick shaker?",o:["25° bank","30° bank (15° + 15° overshoot)","40° bank (25° + 15° overshoot)","60° bank"],a:2,e:"Flap maneuver speeds give full maneuver capability: 40° of bank (25° plus 15° overshoot)."},
+  {q:"Approach with autothrottle engaged. Where should command speed be set?",o:["VREF","VREF + 5 kt","VREF + ½ headwind + gust","VREF + 15 kt"],a:1,e:"With the autothrottle, command speed is VREF + 5 kt; the autothrottle handles gusts."},
+  {q:"Manual thrust, Rwy 36, wind 360/20G30. What approach speed?",o:["VREF + 10","VREF + 20","VREF + 15","VREF + 5"],a:2,e:"½ steady headwind (10) + full gust (10) = 20, but the maximum is VREF + 15 (or flap placard − 5, whichever is lower)."},
+  {q:"Without VNAV, which mode is preferred for a 600 ft altitude change?",o:["LVL CHG","V/S","ALT HOLD","TO/GA"],a:1,e:"LVL CHG for changes of 1,000 ft or more, V/S for less than 1,000 ft."},
+  {q:"A load factor of 1.3 g in level flight corresponds roughly to what bank angle?",o:["25°","40°","60°","15°"],a:1,e:"1.1 g ≈ 25°, 1.3 g ≈ 40°, 2.0 g ≈ 60°."},
+  {q:"Below what temperature are cold-temperature altitude corrections clearly required on published procedures?",o:["0 °C","−10 °C","−30 °C","−50 °C"],a:2,e:"Very cold temperatures (−30 °C / −22 °F or colder) can put the airplane over 1,000 ft lower than indicated."},
+  {q:"What is the primary reference when taxiing with an EFB airport moving map?",o:["The EFB map","ND map mode","Direct visual observation outside","Ground controller"],a:2,e:"The map supports awareness; looking outside remains the primary means of taxi guidance."},
+  {q:"First action after confirming the other pilot is incapacitated?",o:["Declare an emergency","Take control and check essential controls & switches","Call the cabin crew","Engage the autopilot"],a:1,e:"Take over the controls and verify essential controls/switches first; then autopilot, emergency, cabin crew."}
+ ]
+},
+{
+ id:"ch2", n:2, title:"Ground Operations", short:"Preflight, briefing, pushback, taxi",
+ lead:"Preflight, the takeoff briefing, pushback/towing, and taxi technique including turns and adverse weather.",
+ sections:[
+  {t:"Preflight & takeoff briefing", b:`<ul>
+   <li>Exterior inspection: pay particular attention to <b>static ports</b> and other sensors that must be clean and undamaged.</li>
+   <li>Do the takeoff briefing as early as practical so it doesn't interfere with final preparations. Brief non-standard items, the RTO and engine failure plan, departure route and threats.</li></ul>`},
+  {t:"Pushback & towing", b:`<ul>
+   <li>Before the airplane moves: all checklists complete, passengers seated, doors closed, ground crew on headset.</li>
+   <li>Don't taxi away from the gate or pushback position until cleared by ground crew (towbar disconnected, personnel clear).</li></ul>`},
+  {t:"Taxi technique", b:`<ul>
+   <li>Seat at optimum eye position; rudder pedals adjusted so full rudder + full brake is possible. Heels on the floor; slide feet up only to brake.</li>
+   <li>Keep a hand on the thrust levers. Avoid excessive thrust — jet blast / FOD.</li>
+   <li>Normal taxi speed <mark>~20 kt</mark>; up to <mark>30 kt</mark> on long straight taxiways (above 20 kt use caution); <mark>~10 kt</mark> for high-speed turnoffs (taxi-in).</li>
+   <li>Control speed by braking to ~10 kt then releasing — not prolonged light braking (heats brakes).</li>
+   <li>Avoid differential braking and braking while turning under normal conditions. <b>Backing with reverse thrust is not recommended.</b></li>
+   <li>Some taxi speeds (10–20 kt) can create nose-gear shimmy/vibration on rough surfaces — vary speed.</li></ul>`},
+  {t:"Turning", b:`<ul>
+   <li>Except for turns under ~30°, slow to <mark>10 kt or less</mark> before the turn.</li>
+   <li>Main gear track <b>inside</b> the nose wheel. On the 737-800 the pilot sits <mark>5.25 ft forward of the nose gear and 56 ft forward of the main gear</mark> — so overshoot the turn point.</li>
+   <li>Minimum-radius 180° turn: consider ground crew help; maintain <mark>5–10 kt</mark>, use intermittent inside braking and asymmetric thrust; don't stop in the turn (breakaway thrust is high).</li></ul>`},
+  {t:"Runway incursion prevention", b:`<ul>
+   <li>Airport diagram readily available to each pilot; brief the taxi route.</li>
+   <li>Avoid distractions during critical taxi phases — plan checklists for straight segments.</li>
+   <li>Read back hold-short instructions; when in doubt, stop and ask.</li></ul>`}
+ ],
+ numbers:[["Normal taxi speed","~20 kt"],["Max on long straight","30 kt"],["Before turns > 30°","≤ 10 kt"],["Min-radius 180° turn speed","5–10 kt"],["737-800 pilot ahead of main gear","56 ft (17.1 m)"]],
+ quiz:[
+  {q:"What is the recommended normal taxi speed?",o:["10 kt","~20 kt, adjusted for conditions","30 kt","40 kt"],a:1,e:"About 20 kt adjusted for conditions; up to 30 kt on long straight taxiways."},
+  {q:"Best way to control taxi speed on a long taxi?",o:["Light continuous braking","Brake to ~10 kt then release","Reverse thrust","Shut down one engine"],a:1,e:"Braking to about 10 kt and then releasing minimizes brake wear and heat versus riding the brakes."},
+  {q:"Approaching a 90° turn, what speed?",o:["10 kt or less","15 kt","20 kt","Whatever is comfortable"],a:0,e:"Except for turns under about 30°, slow to 10 kt or less before the turn."},
+  {q:"On the 737-800, how far is the pilot forward of the main gear?",o:["42 ft","47 ft","56 ft","62 ft"],a:2,e:"56 ft (17.1 m). The main gear tracks inside the nose gear so the turn must be overshot."},
+  {q:"Is backing the airplane with reverse thrust recommended?",o:["Yes, in an emergency only","Yes, if ground crew is present","No","Only on dry pavement"],a:2,e:"Backing with reverse thrust is not recommended (FOD, engine surge risk)."},
+  {q:"Why avoid stopping during a tight turn?",o:["Tire damage","Excessive thrust needed to restart the turn","Nose gear limits","Brake fire"],a:1,e:"Starting again from a stop in a turn needs high thrust — jet blast and FOD risk."}
+ ]
+},
+{
+ id:"ch3", n:3, title:"Takeoff & Initial Climb", short:"Thrust, rotation, crosswind, RTO, engine failure",
+ lead:"Thrust setting, rotation technique and tail clearance, crosswind and reduced thrust takeoffs, the Go/Stop decision, and engine failure after V1.",
+ sections:[
+  {t:"Setting takeoff thrust", b:`<ul>
+   <li>Advance thrust levers to about <mark>40% N1</mark>, let engines stabilize (≈ 2 s — longer delays lengthen the takeoff), then push TO/GA.</li>
+   <li>Target N1 must be set by <mark>60 kt</mark>. Small N1 differences between engines alone don't warrant a reject.</li>
+   <li>When the autothrottle goes to THR HLD a momentary overshoot (up to 4% N1) may occur; PM trims to −0/+1% of target if needed.</li>
+   <li>Captain's hand stays on the thrust levers <b>until V1</b>, then comes off.</li>
+   <li>Hold light forward column pressure to <mark>80 kt</mark> for nose-wheel steering; rudder becomes effective between <mark>40–60 kt</mark>.</li></ul>`},
+  {t:"Rotation & liftoff", b:`<ul>
+   <li>At VR, smooth continuous rotation toward <mark>15° pitch</mark>. Rate ≈ <mark>2–3°/s</mark>; liftoff attitude reached in ~3–4 s. Flight-director pitch bar is <b>not</b> used for rotation; no stab trim during rotation.</li>
+   <li>Early/fast rotation → tail strike. Late/slow/under-rotation → longer ground roll and lower climb path (e.g. 1°/s slow can add up to 1,000 ft to the 35 ft point).</li>
+   <li>737-800 tail strike attitude on the ground ≈ <mark>11.0°</mark>. Typical liftoff attitude flaps 5 ≈ 8.0° with only ~20 in (51 cm) tail clearance.</li>
+   <li>If nobody recalls VR, rotate 5–10 kt before displayed V2.</li></ul>`},
+  {t:"Crosswind takeoff", b:`<ul>
+   <li>Guidelines (non-TALPA, not limits): <mark>dry 36 kt (34 kt with winglets), wet 25, snow 25, standing water/slush 15, ice 15</mark>.</li>
+   <li>Rolling takeoff recommended in strong crosswind (procedure strongly advised above 20 kt).</li>
+   <li>Into-wind aileron early in the roll, reduce as speed increases; avoid excessive wheel displacement at rotation (spoilers raise, tail-strike risk).</li>
+   <li>Gusty conditions: may increase VR up to performance-limited VR, max actual VR + 20 kt. Avoid rotating in a gust.</li></ul>`},
+  {t:"Reduced/derated thrust & adverse runways", b:`<ul>
+   <li>Assumed temperature (reduced) thrust: thrust can be advanced to full rated at any time. <b>Derate</b> is a lower certified rating — advancing thrust beyond it after V1 could reduce VMCG margin.</li>
+   <li>Lower takeoff thrust reduces EGT and improves engine life.</li>
+   <li>Slippery runways: use the reduced crosswind guidelines and TALPA runway condition codes.</li></ul>`},
+  {t:"Rejected takeoff & V1", b:`<ul>
+   <li>V1 is the <b>maximum</b> speed at which the reject must be initiated (first action) and the <b>minimum</b> speed to continue after an engine failure and reach 35 ft at the runway end.</li>
+   <li>Low speed (up to ~<mark>80 kt</mark>): energy is low — stop for anything undesirable (e.g. Master Caution, unusual vibration, tire failure). Above 80 kt the QRH RTO maneuver narrows the reasons (engine failure, fire/fire warning, predictive windshear, airplane unsafe or unable to fly).</li>
+   <li>Energy to dissipate rises with the <b>square</b> of speed — near V1 every knot matters.</li>
+   <li>Rejecting <b>after V1 is not recommended</b> unless the captain judges the airplane incapable of flight.</li>
+   <li>Most past RTO overruns were not engine failures and were initiated after V1 or without max braking. All-engine takeoff typically reaches ~150 ft at runway end; engine failure 2 s before V1 with a GO decision gives only 15–20 ft.</li>
+   <li>Autobrake RTO or max manual braking; after an RTO observe brake cooling.</li></ul>`},
+  {t:"Initial climb — all engines", b:`<ul>
+   <li>Optimum climb speed with takeoff flaps: <mark>V2 + 20 kt</mark>; acceptable V2 + 15 to V2 + 25.</li>
+   <li>Roll modes not before <mark>400 ft AGL</mark>. LNAV can become active at 50 ft if the leg is within 3 NM and 5° of runway heading.</li>
+   <li>Max bank 30° at V2 + 15 with takeoff flaps.</li></ul>`},
+  {t:"Engine failure after V1", b:`<ul>
+   <li>Rotate at VR, ~½°/s slower (≈ 1.5–2.5°/s), toward <mark>12–13°</mark> (2–3° below normal); rudder to hold centerline; then hold V2 to V2 + 20.</li>
+   <li>Don't rush the checklist: maintain control, retract gear, climb to acceleration height, then flaps up on schedule.</li>
+   <li>Pushing TO/GA again below 800 ft RA sets full GA N1 bugs (for needed extra thrust).</li></ul>`}
+ ],
+ numbers:[["Initial N1 before TO/GA","~40%"],["Takeoff thrust set by","60 kt"],["Forward column pressure to","80 kt"],["Rotation rate","2–3°/s"],["737-800 tail-strike pitch","11.0°"],["Climb speed with T/O flaps","V2 + 20"],["Dry crosswind guideline","36 / 34 kt"]],
+ quiz:[
+  {q:"By what airspeed must takeoff thrust be set?",o:["40 kt","60 kt","80 kt","V1"],a:1,e:"Target N1 should be set by 60 kt."},
+  {q:"Typical rotation rate for the 737?",o:["1°/s","2–3°/s","4–5°/s","6°/s"],a:1,e:"About 2–3° per second; liftoff attitude in ~3–4 seconds."},
+  {q:"Tail-strike pitch attitude (wheels on ground) for the 737-800?",o:["8.0°","11.0°","14.7°","16.2°"],a:1,e:"11.0° for the -800 — less margin than the -600/-700 because of its longer fuselage."},
+  {q:"Which statement about V1 is correct?",o:["It's the speed to start thinking about rejecting","It's the max speed by which the first RTO action must be taken","Rejecting after V1 is fine if runway remains","It is always equal to VR"],a:1,e:"V1 is the maximum speed at which the first action to reject must be taken."},
+  {q:"Above 80 kt, which is a reason to reject?",o:["A single caution light","Engine fire warning","Master caution for a door","Small N1 split"],a:1,e:"Above 80 kt the QRH limits RTOs to serious events such as engine failure, fire warning, predictive windshear, or an airplane unable to fly."},
+  {q:"Optimum climb speed with takeoff flaps (all engines)?",o:["V2","V2 + 10","V2 + 20","VREF + 70"],a:2,e:"V2 + 20 kt gives the best balance; V2 + 15 to + 25 is acceptable."},
+  {q:"Dry-runway takeoff crosswind guideline (non-winglet)?",o:["25 kt","30 kt","36 kt","40 kt"],a:2,e:"36 kt dry (34 kt with winglets). These are guidelines, not limitations."},
+  {q:"Should the flight director pitch bar be followed during rotation?",o:["Yes","No","Only at night","Only with one engine"],a:1,e:"The FD pitch command isn't used for rotation — rotate by attitude."}
+ ]
+},
+{
+ id:"ch4", n:4, title:"Climb, Cruise, Descent & Holding", short:"Climb thrust, optimum altitude, fuel, descent planning",
+ lead:"Climb thrust and speed schedules, cruise altitude and speed selection, fuel temperature, descent planning and holding technique.",
+ sections:[
+  {t:"Climb", b:`<ul>
+   <li>Reduced climb thrust: <mark>CLB-1 ≈ 10% derate, CLB-2 ≈ 20% derate</mark>; washes out gradually to full climb thrust. If climb rate drops below ~500 fpm, select full climb thrust.</li>
+   <li>ECON climb: constant speed/Mach schedule for minimum cost; limited to <mark>250 kt below 10,000 ft</mark> (or the airport restriction).</li>
+   <li>Low-altitude speed guide: 250 kt or VREF40 + 70, whichever is higher, below 10,000 ft.</li></ul>`},
+  {t:"Cruise altitude & speed", b:`<ul>
+   <li>Fuel penalty off optimum: <mark>±2,000 ft → 1–2%</mark>; 4,000 ft low → 3–5%; 8,000 ft low → 8–14%; 0.01 M above LRC → 1–2%.</li>
+   <li>Step climb normally worthwhile unless time at the higher altitude would be only ~20 min or less.</li>
+   <li>LRC gives ~1% less than max fuel mileage but faster. Keep at least <b>0.3 g (≈ 40° bank) buffet margin</b>; some authorities require more.</li>
+   <li>In turbulence stay ≥ 10 kt above the amber band and use ≤ 10° bank.</li></ul>`},
+  {t:"Fuel temperature", b:`<ul>
+   <li>Freeze points: <mark>Jet A −40 °C, Jet A-1 −47 °C</mark> (JP-5/TS-1 etc. differ).</li>
+   <li>Fuel cools ~3 °C/hr (up to 12 °C/hr). Remedies: descend (usually 3,000–5,000 ft below optimum, occasionally to FL250–300) or increase Mach (+0.01 M ≈ +0.5–0.7 °C TAT). Takes 15 min–1 hr to stabilise.</li></ul>`},
+  {t:"High altitude & polar notes", b:`<ul>
+   <li>Stable high-Mach handling; Mach buffet normally not met at cruise. Mach trim inoperative → slight nose-down tuck, easily controlled.</li>
+   <li>290 KIAS ≈ 490 KTAS at FL350 — speed/turn radius is much larger at altitude.</li>
+   <li>Polar: SATCOM unavailable above ~82° N; don't use HDG SEL/ROLL CWS within 30′ of the poles.</li></ul>`},
+  {t:"Descent planning", b:`<ul>
+   <li>Rule of thumb: <mark>≈ 3 NM per 1,000 ft</mark> (no wind, ECON speed).</li>
+   <li>Plan to be at about 10,000 ft AGL, 30 NM from the airport at 250 kt.</li>
+   <li>Decel in level flight w/o speedbrakes: 280 → 250 kt ≈ 25 s / 2 NM; then to flaps-up maneuver speed another ≈ 35 s / 3 NM.</li>
+   <li>Speedbrakes: avoid with flaps extended if possible; retract with <mark>flaps 15 or greater</mark>; retract before 1,000 ft AGL. Never beyond the FLIGHT detent in flight.</li></ul>`},
+  {t:"Holding", b:`<ul>
+   <li>Start slowing <mark>3 min before</mark> the fix to cross at or below max holding speed.</li>
+   <li>If FMC holding speed exceeds the max allowed, hold with flaps 1 at flaps-1 maneuver speed (≈ <mark>10% more fuel</mark>).</li>
+   <li>Stay clean when holding in icing or turbulence.</li>
+   <li>Manual timing: <mark>1 min outbound at or below 14,000 ft, 1½ min above</mark>.</li>
+   <li>Quick speed guide above FL250: VREF40 + 100 kt (gives ≥ 0.3 g margin).</li></ul>`}
+ ],
+ numbers:[["CLB-1 / CLB-2","−10% / −20%"],["Speed limit below 10,000 ft","250 kt"],["Descent distance","~3 NM / 1,000 ft"],["Jet A / Jet A-1 freeze","−40 / −47 °C"],["Holding leg ≤ 14,000 ft","1 min"],["Flaps-1 holding fuel penalty","~10%"]],
+ quiz:[
+  {q:"CLB-2 is approximately what derate of climb thrust?",o:["5%","10%","20%","30%"],a:2,e:"CLB-1 ≈ 10%, CLB-2 ≈ 20%."},
+  {q:"Rule of thumb descent distance (no wind)?",o:["2 NM / 1,000 ft","3 NM / 1,000 ft","5 NM / 1,000 ft","1 NM / 1,000 ft"],a:1,e:"About 3 NM per 1,000 ft at ECON speed, no wind."},
+  {q:"Cruising 4,000 ft below optimum costs roughly how much extra trip fuel?",o:["0–1%","1–2%","3–5%","8–14%"],a:2,e:"4,000 ft low ≈ 3–5%; 8,000 ft low ≈ 8–14%."},
+  {q:"Freezing point limit for Jet A-1?",o:["−40 °C","−47 °C","−50 °C","−60 °C"],a:1,e:"Jet A −40 °C, Jet A-1 −47 °C."},
+  {q:"When should you start slowing to holding speed?",o:["At the fix","1 min before","3 min before","10 NM before"],a:2,e:"About 3 minutes before reaching the holding fix."},
+  {q:"Outbound leg timing when holding at FL180 (no FMC pattern)?",o:["1 min","1½ min","2 min","As FMC computes"],a:1,e:"1 minute at or below 14,000 ft, 1½ minutes above."},
+  {q:"Holding in icing conditions — configuration?",o:["Flaps 1","Flaps 5","Clean","Gear down"],a:2,e:"Maintain clean configuration in icing or turbulence."}
+ ]
+},
+{
+ id:"ch5", n:5, title:"Approach & Missed Approach", short:"Stabilized approach, ILS, non-ILS, circling, go-around",
+ lead:"Stabilized approach criteria, ILS/GLS and non-ILS techniques, circling and visual patterns, and go-around/missed approach with all engines and with one engine inoperative.",
+ sections:[
+  {t:"Stabilized approach", b:`<ul>
+   <li>Be stabilized by <mark>1,000 ft AFE in IMC</mark> and <mark>500 ft AFE in VMC</mark>.</li>
+   <li>Criteria: correct flight path; only small heading/pitch changes; approach speed (<mark>+10 / −5 kt</mark> acceptable if trending back); landing configuration; <mark>sink rate ≤ 1,000 fpm</mark> (else special briefing); appropriate thrust; all briefings & checklists done.</li>
+   <li>ILS/GLS: within 1 dot G/S and LOC. Circling: wings level on final by <mark>300 ft AFE</mark>.</li>
+   <li>At 100 ft HAT on visual approaches, the flight deck should be within the lateral confines of the runway edges extended.</li>
+   <li>Unstable below the gate → <b>go around</b>. A go-around is never a sign of poor performance.</li></ul>`},
+  {t:"Minimums & MAP", b:`<ul>
+   <li>DA(H) is used with glide path guidance; MDA(H) for approaches without vertical guidance (unless authorised to use it as a DA).</li>
+   <li>Radio altimeter normally sets DH for CAT II/III.</li>
+   <li>MAP: where the glide path meets DA(H) for vertically guided approaches; otherwise as published (fix/timing).</li></ul>`},
+  {t:"ILS / GLS", b:`<ul>
+   <li>Intercept: little overshoot at normal angles; up to 30° bank may be used.</li>
+   <li>Approach should be stabilized and on G/S by 1,000 ft AFE; if G/S not captured or not stable by then → go-around.</li>
+   <li>Rough height check: about 300 ft per NM from threshold on a 3° path.</li>
+   <li>Autoland: verify status at <mark>500 ft</mark>; at <mark>400 ft RA</mark> the stabilizer is trimmed nose-up automatically (dual channel) — disconnecting below 400 ft requires forward pressure. Fail-operational alert height is 200 ft.</li>
+   <li>Below 200 ft AGL (dual autopilot) a safe landing/rollout can be made with any single failure.</li></ul>`},
+  {t:"Non-ILS (RNAV / VNAV / V/S)", b:`<ul>
+   <li>Prefer VNAV path of ~3° on a constant descent (CDFA) — reduces CFIT and unstabilised approaches.</li>
+   <li>Set DA(H)/MDA(H) on the baro minimums; when MDA is used as a DA, add <mark>+50 ft</mark> so descent below MDA doesn't happen during the missed approach.</li>
+   <li>When ≥ 300 ft below the missed approach altitude, set the missed approach altitude in the MCP.</li>
+   <li>V/S approach: set MAA at ~300 ft above MDA(H); visual descent ≈ 300 ft per NM.</li>
+   <li>RNP with NPS: vertical RNP 125 ft; bank on RF legs rarely exceeds 15°.</li></ul>`},
+  {t:"Circling & visual pattern", b:`<ul>
+   <li>Circling: don't descend below MDA(H) until intercepting the visual descent profile; wings level by 300 ft AFE.</li>
+   <li>Visual pattern: ~2½–3° path; plan ~300 ft per NM; final descent rate ~700–900 fpm. Flaps 15 typically on downwind.</li></ul>`},
+  {t:"Go-around — all engines", b:`<ul>
+   <li>Push TO/GA, call flaps 15 (or as needed), set/verify go-around thrust, rotate toward 15°, positive climb → gear up.</li>
+   <li>Thrust needed for a normal go-around is well below full: one TO/GA push commands thrust for a <mark>1,000–2,000 fpm</mark> climb; if full GA thrust is used, reduce to climb thrust early to avoid altitude overshoot.</li>
+   <li>Auto go-around from 50 ft loses ~30 ft. Cannot initiate an automatic go-around after touchdown.</li>
+   <li>Other pitch/roll modes can't be selected until <mark>above 400 ft AGL</mark>; then select LNAV/HDG etc.</li></ul>`},
+  {t:"Go-around — one engine inoperative", b:`<ul>
+   <li>Expect yaw toward the dead engine as thrust increases — lead with rudder.</li>
+   <li>Follow the engine-out go-around profile: flaps 1 if required for performance, limited bank until maneuver speed, engine-out acceleration height applies.</li></ul>`}
+ ],
+ numbers:[["Stable by (IMC / VMC)","1,000 / 500 ft"],["Speed tolerance","+10 / −5 kt"],["Max sink rate","1,000 fpm"],["Circling wings level by","300 ft AFE"],["MDA used as DA","+50 ft"],["Autoland status check","500 ft"],["Auto stab trim (dual A/P)","400 ft RA"]],
+ quiz:[
+  {q:"In IMC, by what height should the approach be stabilized?",o:["500 ft AFE","1,000 ft AFE","1,500 ft AFE","DA(H)"],a:1,e:"1,000 ft AFE in IMC, 500 ft AFE in VMC."},
+  {q:"Acceptable speed deviation in a stabilized approach?",o:["±5 kt","+10 / −5 kt","+15 / −0 kt","±10 kt"],a:1,e:"+10 to −5 kt if trending toward approach speed."},
+  {q:"Maximum sink rate for a stabilized approach (without special briefing)?",o:["700 fpm","800 fpm","1,000 fpm","1,500 fpm"],a:2,e:"No greater than 1,000 fpm; more requires a special briefing."},
+  {q:"During circling, wings should be level on final by:",o:["500 ft AFE","300 ft AFE","MDA","100 ft AFE"],a:1,e:"Wings level on final at 300 ft AFE."},
+  {q:"Why add 50 ft to the MDA when using it as a decision altitude?",o:["Altimeter error","To avoid descending below MDA during the go-around","Cold temperature","ATC requirement"],a:1,e:"The airplane sinks slightly while transitioning to climb; +50 ft prevents going below MDA."},
+  {q:"On a dual-channel autoland, what happens at 400 ft RA?",o:["Flare arms","Stabilizer trims nose-up automatically","Rollout engages","Autothrottle retards"],a:1,e:"The stabilizer is trimmed nose-up; if disconnecting below 400 ft, expect nose-up forces."},
+  {q:"Auto go-around initiated at 50 ft — approximate altitude loss?",o:["10 ft","30 ft","100 ft","None"],a:1,e:"About 30 ft of altitude loss."},
+  {q:"After TO/GA, when can other roll modes be engaged?",o:["Immediately","Above 400 ft AGL","Above 1,000 ft AGL","Only after flaps up"],a:1,e:"Other pitch and roll modes cannot be engaged until above 400 ft AGL."}
+ ]
+},
+{
+ id:"ch6", n:6, title:"Landing", short:"Visual aids, flare, rollout, crosswind",
+ lead:"Visual glide path aids, landing geometry, flare and touchdown, rejected landings, stopping technique and crosswind landings.",
+ sections:[
+  {t:"VASI / PAPI", b:`<ul>
+   <li>Two-bar VASI: normally 3°. Three-bar: upper path (middle + far bar) about ¼° higher — use the upper path for long-bodied airplanes for wheel clearance.</li>
+   <li>PAPI on 3° path: two white, two red. Note PAPI may not give enough threshold wheel height on all models — check the geometry tables.</li></ul>`},
+  {t:"Landing geometry (737-800)", b:`<ul>
+   <li>3° glide path, flaps 30: main gear over threshold ≈ <mark>34 ft</mark>, eye height ≈ 49 ft; no-flare touchdown ≈ 650 ft past threshold.</li>
+   <li>Aim so touchdown occurs ~1,000 ft down the runway.</li>
+   <li>Crossing the threshold at 100 ft instead of 50 ft adds ≈ <mark>950 ft</mark> to landing distance.</li></ul>`},
+  {t:"Flare & touchdown", b:`<ul>
+   <li>For a manual landing from a coupled approach, disconnect A/P and A/T ~1–2 NM out (~300–600 ft AFE).</li>
+   <li>When the threshold disappears under the nose, shift your eyes to the far end of the runway.</li>
+   <li>Start the flare at about <mark>20 ft</mark> main-gear height, raising pitch about <mark>2–3°</mark>; smoothly retard thrust so it reaches idle at touchdown. Typical flare 4–8 s.</li>
+   <li><b>Don't trim in the flare</b> (tail-strike risk); don't float — fly it onto the runway.</li>
+   <li>Touch down no slower than <mark>VREF − 5 kt</mark>. The 5-kt additive bleeds off in the flare; keep the gust additive to touchdown.</li></ul>`},
+  {t:"Bounce & rejected landing", b:`<ul>
+   <li>Bounced landing: hold or re-establish normal landing attitude and add thrust as needed to control sink (not needed for a shallow skip); for a high, hard bounce, go around. Holding thrust above idle at touchdown can inhibit auto speedbrakes and cause a bounce.</li>
+   <li>Rejected/balked landing: go-around thrust, rotate toward 15° at no less than VREF. Expect possible touchdown. Once in reverse, the airplane must stop — if a reverser stays deployed, safe flight is not possible.</li></ul>`},
+  {t:"Landing roll & stopping", b:`<ul>
+   <li>Lower the nose promptly, verify speedbrakes UP, select reverse immediately after main-gear touchdown.</li>
+   <li>Normally limit reverse to the <b>No. 2 detent</b> when conditions permit; bring reverse to idle between <mark>60 kt and taxi speed</mark> (re-ingestion/FOD).</li>
+   <li>Autobrake: select a deceleration setting; watch for disarm. Transition to manual braking smoothly. Max manual braking stop ≈ 60% of dry field length.</li>
+   <li>Autobrake 2 or 3 with immediate reverse usually minimises brake heat.</li></ul>`},
+  {t:"Crosswind landings", b:`<ul>
+   <li>Guidelines (non-TALPA): <mark>dry 40, wet 40, snow 35, standing water/slush 20, ice 17 kt</mark>. Not limitations.</li>
+   <li>Techniques: <b>de-crab</b> in the flare, <b>crab only</b> touchdown (good on slippery runways), or <b>sideslip</b> (wing low). Combined crab + slip is common.</li>
+   <li>Sideslip-only (zero crab) landings are <b>not recommended</b> above <mark>17 kt (flaps 15), 20 kt (flaps 30), 23 kt (flaps 40)</mark> crosswind — ground clearance and control margin.</li>
+   <li>On slippery runways, reverse thrust side force adds to crosswind drift — if drifting, go to reverse idle, release brakes, regain centerline, then re-apply.</li></ul>`},
+  {t:"Overweight landing", b:`<ul>
+   <li>Allowed when safety requires; use normal techniques, consider max flaps compatible with performance, and request maintenance inspection afterwards.</li></ul>`}
+ ],
+ numbers:[["Flare initiation","~20 ft"],["Flare pitch increase","2–3°"],["Min touchdown speed","VREF − 5"],["Threshold 100 ft vs 50 ft","+950 ft"],["Reverse to idle","60 kt → taxi"],["Dry/wet crosswind guideline","40 kt"]],
+ quiz:[
+  {q:"At what height should the flare normally begin?",o:["50 ft","30 ft","~20 ft","10 ft"],a:2,e:"About 20 ft above the runway, increasing pitch 2–3°."},
+  {q:"Why must you not trim during the flare?",o:["It disengages the autobrake","It increases tail-strike risk","It arms the speedbrake","It reduces elevator authority"],a:1,e:"Trimming in the flare increases the chance of a tail strike."},
+  {q:"Crossing the threshold at 100 ft instead of 50 ft adds about:",o:["300 ft","600 ft","950 ft","1,500 ft"],a:2,e:"About 950 ft on a 3° path."},
+  {q:"Minimum touchdown speed?",o:["VREF − 10","VREF − 5","VREF","VREF + 5"],a:1,e:"Touchdown should be no slower than VREF − 5 kt."},
+  {q:"When should reverse thrust be reduced to reverse idle?",o:["At touchdown","At 100 kt","Between 60 kt and taxi speed","After stopping"],a:2,e:"Between 60 KIAS and taxi speed to avoid re-ingestion and FOD."},
+  {q:"Non-TALPA landing crosswind guideline on standing water/slush?",o:["17 kt","20 kt","35 kt","40 kt"],a:1,e:"20 kt (ice 17, snow 35, dry/wet 40)."},
+  {q:"After selecting reverse thrust on landing, can you still go around?",o:["Yes, always","No — once reversers are deployed, a full stop must be made","Only above 60 kt","Only with flaps 15"],a:1,e:"Once reverse thrust is initiated, the landing must be completed."}
+ ]
+},
+{
+ id:"ch7", n:7, title:"Maneuvers", short:"Stall, upset, steep turns, TCAS, windshear",
+ lead:"Training and real-world maneuvers: high-altitude buffet, rapid descent, approach to stall/stall recovery, steep turns, terrain and traffic avoidance, upset recovery and windshear.",
+ sections:[
+  {t:"Engine-out & high-altitude maneuvering", b:`<ul>
+   <li>Engine-out familiarisation shows yaw and trim needs; small bank toward the live engine is normal.</li>
+   <li>G-buffet demo at ~0.80 M: increase bank/back pressure smoothly until buffet — shows how little margin remains at high altitude.</li></ul>`},
+  {t:"Rapid descent", b:`<ul>
+   <li>Masks on, communication established, then descend: thrust idle, speedbrakes, MCP lower altitude, turn as required.</li>
+   <li>Level off at the <mark>lowest safe altitude or 10,000 ft, whichever is higher</mark>.</li>
+   <li>Start levelling ~10 kt before target speed / lead the level-off; speedbrakes reduce maneuver margin.</li></ul>`},
+  {t:"Approach to stall / stall recovery", b:`<ul>
+   <li>Recover at the <b>first indication</b> (stick shaker, buffet). Emphasis is now on <b>reducing angle of attack</b>, not minimising altitude loss.</li>
+   <li>Sequence: disconnect A/P & A/T → <mark>nose down to reduce AoA</mark> (trim nose-down/reduce thrust if needed — underwing engines pitch the nose up) → roll wings level → adjust thrust → return to flight path.</li>
+   <li>Don't use flight-director commands during recovery. Don't change flaps during the recovery.</li>
+   <li>Above ~20,000 ft thrust is limited: you must trade altitude for airspeed.</li></ul>`},
+  {t:"Steep turns", b:`<ul>
+   <li>Training maneuver for handling beyond ~35° bank and instrument cross-check (normal ops rarely need more than 25–30°). More pitch and thrust needed as bank increases.</li>
+   <li>Roll out 15–20° before the target heading, reducing pitch as you roll out. If pitch control is lost, reduce bank first.</li></ul>`},
+  {t:"Terrain & traffic avoidance", b:`<ul>
+   <li>GPWS PULL UP (or look-ahead terrain warning): immediately fly the QRH Terrain Avoidance maneuver. Don't re-engage autopilot/autothrottle until terrain clearance is assured.</li>
+   <li>TCAS RA: maneuver if the airplane symbol touches the red region; follow RA commands promptly and smoothly (small pitch changes) unless that would jeopardise safety. Don't modify climbs/descents just to avoid an RA unless ATC asks. Report to ATC.</li></ul>`},
+  {t:"Upset prevention & recovery", b:`<ul>
+   <li>Upset ≈ pitch &gt; 25° nose up, &gt; 10° nose down, bank &gt; 45°, or inappropriate speed for conditions.</li>
+   <li><b>If stalled, recover from the stall first.</b></li>
+   <li><b>Nose high:</b> nose-down elevator (and trim / reduce thrust if needed); bank up to ~45° (max 60°) can help lower the nose.</li>
+   <li><b>Nose low, high bank:</b> roll in the <b>shortest direction to wings level</b> first, unload; then recover pitch. Above <mark>67° bank</mark>, level flight can't be maintained within load limits.</li>
+   <li>Rudder only with care — too much too fast can cause loads/sideslip problems.</li></ul>`},
+  {t:"Windshear", b:`<ul>
+   <li>Avoidance is best: assess weather, delay, use longer runway/max thrust, avoid reduced thrust.</li>
+   <li>Below 500 ft winds are mostly horizontal — speed changes. As little as <mark>5 seconds</mark> may be available to react.</li>
+   <li>Recovery (QRH Windshear Escape maneuver): proper pitch control with maximum available thrust. Increasing pitch even while airspeed decreases improves the flight path; expect unusual column forces. Trade airspeed for altitude when critically low.</li></ul>`}
+ ],
+ numbers:[["Rapid descent level-off","LSA or 10,000 ft"],["Upset: nose-up / nose-down / bank",">25° / >10° / >45°"],["Bank above which level flight impossible","67°"],["Steep turn roll-out lead","15–20°"],["Windshear reaction time","~5 s"]],
+ quiz:[
+  {q:"First priority in stall recovery?",o:["Add max thrust","Reduce angle of attack","Roll wings level","Retract speedbrakes"],a:1,e:"Reducing angle of attack is the first priority — thrust can actually pitch the nose up."},
+  {q:"In an upset where the airplane is also stalled, what first?",o:["Roll wings level","Recover from the stall","Add thrust","Extend flaps"],a:1,e:"Always recover from the stall before other upset recovery actions."},
+  {q:"Nose low, 80° bank — first action?",o:["Pull up","Roll in the shortest direction to wings level","Add max thrust","Extend speedbrakes only"],a:1,e:"Roll toward wings level first; pulling with high bank only tightens the spiral."},
+  {q:"Rapid descent level-off altitude?",o:["FL100 always","Lowest safe altitude or 10,000 ft, whichever higher","Lowest safe altitude","14,000 ft"],a:1,e:"Level at the lowest safe altitude or 10,000 ft, whichever is higher."},
+  {q:"A TCAS RA is received. What do you do?",o:["Wait for ATC instructions","Follow the RA promptly and smoothly","Climb regardless of the RA","Change level early to avoid future RAs"],a:1,e:"Follow RA commands promptly with small, smooth pitch changes (unless unsafe), then inform ATC."},
+  {q:"Above what bank angle can level flight not be maintained within load limits?",o:["45°","60°","67°","90°"],a:2,e:"Above about 67° bank, more than AFM load factor would be needed."},
+  {q:"Should you use the flight director during stall recovery?",o:["Yes","No","Only the roll bar","Only above 10,000 ft"],a:1,e:"Flight director commands should not be followed during stall recovery."}
+ ]
+},
+{
+ id:"ch8", n:8, title:"Non-Normal Operations", short:"NNC philosophy, engines, systems, evacuation, ditching",
+ lead:"How to handle non-normal situations, landing at the nearest suitable airport, and technique for major systems failures, evacuation, ditching and situations beyond the checklists.",
+ sections:[
+  {t:"Non-normal guidelines", b:`<ul>
+   <li><b>Recognise</b> — the pilot who sees it calls it clearly.</li>
+   <li><b>Maintain airplane control</b> — PF flies; PM supports. Use automation to reduce workload.</li>
+   <li><b>Analyse</b> — NNCs only after flight path and configuration are established; identify the failed system(s).</li>
+   <li><b>Take proper action</b> — clear, concise commands, allow acknowledgement. Multiple failures: memory items first, then reference items.</li>
+   <li><b>Evaluate the need to land</b>.</li>
+   <li>Don oxygen masks whenever oxygen deprivation or contamination is suspected — even without a warning.</li>
+   <li>Troubleshooting beyond checklist actions is rarely helpful and has caused incidents.</li></ul>`},
+  {t:"Nearest suitable airport", b:`<ul>
+   <li>When an NNC says “plan to land at the nearest suitable airport,” divert to the nearest airport where a safe landing can be made — but captain may choose a more distant airport if it's safer (weather, runway, facilities).</li></ul>`},
+  {t:"Engines & APU", b:`<ul>
+   <li>Engine fire: memory items, respective areas of responsibility; verify the correct engine before shutting down.</li>
+   <li>Engine fire after takeoff: once flight path is under control, gear up and at a safe altitude (<mark>minimum 400 ft AGL</mark>), do the memory items. PF retards the thrust lever only after the PM confirms the correct engine. An engine-failure NNC is normally done after flap retraction.</li>
+   <li>Dual engine failure: immediate action regardless of altitude; restart more likely below FL300; use the APU for power/bleed if possible; respect EGT limits.</li>
+   <li>Severe engine damage can cause strong airframe vibration — identify the engine with care.</li></ul>`},
+  {t:"Airspeed unreliable", b:`<ul>
+   <li>Recognise it (disagreeing or implausible speeds/altitudes, warnings that don't match the attitude and thrust). Do the Airspeed Unreliable memory items (autoflight off, set the QRH memory pitch & thrust).</li>
+   <li>Then fly the Flight with Unreliable Airspeed tables from the QRH; AoA indicator and GPS ground speed can help.</li>
+   <li>At or after V1 during takeoff: continue, rotate normally, pitch toward ~15°.</li></ul>`},
+  {t:"Evacuation", b:`<ul>
+   <li>Captain decides; Evacuation NNC. If evacuating for fire in wind, consider the airplane's position relative to the fire.</li>
+   <li>Brief crew and passengers if time permits. Prevent unintended evacuations by keeping flight attendants informed.</li></ul>`},
+  {t:"Ditching", b:`<ul>
+   <li>Mayday with position/intentions; squawk <mark>7700</mark>; find nearest ship/land.</li>
+   <li>Life vests on, <b>not inflated</b> until outside. Consider burning fuel (buoyancy, lower speed) — but keep engines running for control.</li>
+   <li>Flaps 40 (or best for conditions); touch down at about <mark>10° pitch</mark> at minimum descent rate, into the swell/wind as appropriate.</li></ul>`},
+  {t:"Flight controls, gear, overspeed, tail strike", b:`<ul>
+   <li>Flap/control malfunctions: fly the airplane, use speeds from NNC, plan long final; flare only enough to land — floating wastes runway and increases tail-strike risk.</li>
+   <li>Tail strikes are often caused by over-rotation, trimming in the flare, go-around after touchdown, or excessive speed decay.</li>
+   <li>Overspeed: reduce speed smoothly; don't make abrupt pitch changes.</li></ul>`},
+  {t:"Beyond the checklists", b:`<ul>
+   <li>Some situations (multiple failures, damage) aren't covered. Keep the airplane flying; if maneuver capability is in question limit bank to <mark>15°</mark> and add speed margin; use thrust and stab trim for pitch/roll if controls are affected (thrust up = nose up); use all crew resources.</li></ul>`}
+ ],
+ numbers:[["Engine fire memory items, min.","400 ft AGL"],["Ditching squawk","7700"],["Ditching touchdown pitch","~10°"],["Dual-engine restart better below","FL300"],["Unknown-damage bank limit","15°"]],
+ quiz:[
+  {q:"When should NNCs be started?",o:["Immediately on recognition","After desired flight path and configuration are established","Only on the ground","After ATC is informed"],a:1,e:"Maintain control first; begin checklists after the flight path and configuration are established."},
+  {q:"With multiple malfunctions, what order is suggested?",o:["Reference items first","Memory items first, then reference steps","Most recent first","Whatever the PM chooses"],a:1,e:"Consider doing memory items first followed by reference steps."},
+  {q:"Should crews put on oxygen masks without a warning if contamination is suspected?",o:["No","Yes","Only above FL250","Only if the cabin altitude warning sounds"],a:1,e:"Don masks whenever oxygen deprivation or air contamination is suspected."},
+  {q:"Ditching: when should life vests be inflated?",o:["Before landing","After touchdown inside the cabin","After exiting the airplane","Never"],a:2,e:"Do not inflate vests until outside — inflated vests can trap people in a flooding cabin."},
+  {q:"Recommended touchdown attitude for ditching?",o:["0°","5°","10°","15°"],a:2,e:"Rotate smoothly to about 10° pitch at touchdown."},
+  {q:"Maneuver capability is in question after damage. Prudent bank limit?",o:["15°","25°","30°","45°"],a:0,e:"Stall margin drops with bank and load factor, so limit bank to 15°."},
+  {q:"A dual engine failure restart is more likely:",o:["Above FL350","Below FL300","Only with APU","Only at idle"],a:1,e:"Restarts are more probable below about 30,000 ft."}
+ ]
+}
+];
+
+/* ------- state ------- */
+let state={};
+try{state=JSON.parse(localStorage.getItem("fctm738")||"{}")}catch(e){state={}}
+function save(){try{localStorage.setItem("fctm738",JSON.stringify(state))}catch(e){}}
+const $=s=>document.querySelector(s);
+
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")}
+
+function renderNav(filter=""){
+  const f=filter.trim().toLowerCase();
+  const cur=(location.hash||"#home").slice(1).split("-")[0];
+  let h=`<a class="navItem ${cur==="home"?"active":""}" href="#home"><span class="navNum">⌂</span><div>Overview<small>How to use this guide</small></div></a>`;
+  CH.forEach(c=>{
+    const secs=c.sections.filter(s=>!f||(s.t+" "+s.b).toLowerCase().includes(f));
+    if(f&&!secs.length&&!c.title.toLowerCase().includes(f))return;
+    const done=state[c.id]&&state[c.id].best>=0.75;
+    h+=`<a class="navItem ${cur===c.id?"active":""} ${done?"done":""}" href="#${c.id}"><span class="navNum">${done?"✓":c.n}</span><div>${c.title}<small>${state[c.id]?"Best "+Math.round(state[c.id].best*100)+"%":c.short}</small></div></a>`;
+    if(f||cur===c.id){
+      h+=`<div class="subnav">`+(f?secs:c.sections).map(s=>`<a href="#${c.id}" data-sec="${slug(s.t)}">${s.t}</a>`).join("")+(f?"":`<a href="#${c.id}" data-sec="quiz" style="color:var(--amber)">✎ Chapter check</a>`)+`</div>`;
+    }
+  });
+  $("#navList").innerHTML=h;
+  $("#navList").querySelectorAll("[data-sec]").forEach(a=>a.addEventListener("click",e=>{
+    const id=a.getAttribute("href").slice(1), sec=a.dataset.sec;
+    e.preventDefault();
+    if(location.hash!=="#"+id){location.hash=id;setTimeout(()=>jump(sec),60)}else jump(sec);
+    closeNav();
+  }));
+  const done=CH.filter(c=>state[c.id]&&state[c.id].best>=0.75).length;
+  $("#progTxt").textContent=done+"/"+CH.length;
+  $("#progBar").style.width=(done/CH.length*100)+"%";
+}
+function jump(sec){
+  const el=document.getElementById("s-"+sec);
+  if(!el)return;
+  if(el.tagName==="DETAILS")el.open=true;
+  el.scrollIntoView({behavior:"smooth",block:"start"});
+  window.scrollBy(0,-60);
+}
+
+function renderHome(){
+  const done=CH.filter(c=>state[c.id]&&state[c.id].best>=0.75).length;
+  $("#main").innerHTML=`
+  <div class="eyebrow">Boeing 737 NG · Flight Crew Training Manual</div>
+  <h2 class="chTitle">Interactive study guide</h2>
+  <p class="lead">Eight chapters condensed into study notes with the key numbers, and a <b>chapter check</b> at the end of each. Score <b>75%</b> or more to mark a chapter complete. Your progress is kept in this browser.</p>
+  <div class="tip"><b>How to navigate:</b> pick a chapter from the menu or a card below, expand any topic, jump straight to the check from the chapter's chips, and use the search box to find a topic (e.g. “flare”, “V1”, “holding”).</div>
+  <div class="home-grid">${CH.map(c=>{const s=state[c.id];return `<a class="card" href="#${c.id}"><div class="eyebrow">Chapter ${c.n}</div><h4>${c.title}</h4><p>${c.short}</p><div class="st ${s&&s.best>=.75?"ok":""}">${s?(s.best>=.75?"✓ Passed · ":"Best: ")+Math.round(s.best*100)+"%":c.quiz.length+" questions · not started"}</div></a>`}).join("")}</div>
+  <p style="margin-top:22px;color:var(--muted);font-size:14px">${done} of ${CH.length} chapters complete. ${done?'<button class="btn ghost" id="reset" style="margin-left:8px;padding:6px 12px;font-size:13px">Reset progress</button>':""}</p>
+  <div class="disclaimer">Study summary of the 737 NG FCTM (rev. Aug 30 2024) for training review. Figures are condensed and paraphrased; the FCTM, FCOM, QRH and your operator's procedures remain the authority.</div>`;
+  const r=$("#reset"); if(r)r.onclick=()=>{state={};save();renderHome();renderNav()};
+}
+
+function renderChapter(c){
+  const i=CH.indexOf(c), prev=CH[i-1], next=CH[i+1];
+  $("#main").innerHTML=`
+  <div class="eyebrow">Chapter ${c.n} of ${CH.length}</div>
+  <h2 class="chTitle">${c.title}</h2>
+  <p class="lead">${c.lead}</p>
+  <div class="chips">${c.sections.map(s=>`<button class="chip" data-j="${slug(s.t)}">${s.t}</button>`).join("")}<button class="chip" data-j="numbers">Key numbers</button><button class="chip" data-j="quiz" style="border-color:var(--amber);color:var(--amber)">✎ Chapter check</button></div>
+  <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn ghost" id="expand" style="padding:6px 12px;font-size:13px">Expand all</button><button class="btn ghost" id="collapse" style="padding:6px 12px;font-size:13px">Collapse all</button></div>
+  ${c.sections.map((s,k)=>`<details class="sec" id="s-${slug(s.t)}" ${k===0?"open":""}><summary>${s.t}</summary><div class="secBody">${s.b}</div></details>`).join("")}
+  <div class="kn" id="s-numbers"><h3>Key numbers</h3><table><tr><th>Item</th><th>Value</th></tr>${c.numbers.map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td></tr>`).join("")}</table></div>
+  <div class="quiz" id="s-quiz">
+    <div class="qhead"><h3>✎ Chapter ${c.n} check</h3><span class="score" id="score">0 / ${c.quiz.length}</span></div>
+    <div id="qs"></div>
+    <div class="result" id="result"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn ghost" id="retry">Retry check</button></div>
+  </div>
+  <div class="pager">${prev?`<a class="btn ghost" href="#${prev.id}">← ${prev.title}</a>`:`<a class="btn ghost" href="#home">← Overview</a>`}${next?`<a class="btn" href="#${next.id}">${next.title} →</a>`:`<a class="btn" href="#home">Finish →</a>`}</div>`;
+  $("#main").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>jump(b.dataset.j));
+  $("#expand").onclick=()=>document.querySelectorAll("details.sec").forEach(d=>d.open=true);
+  $("#collapse").onclick=()=>document.querySelectorAll("details.sec").forEach(d=>d.open=false);
+  $("#retry").onclick=()=>buildQuiz(c);
+  buildQuiz(c);
+  const f=$("#search").value.trim();
+  if(f)highlight(f);
+}
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildQuiz(c){
+  let answered=0,correct=0;
+  const qs=$("#qs");
+  $("#result").className="result";
+  $("#score").textContent=`0 / ${c.quiz.length}`;
+  qs.innerHTML=c.quiz.map((q,qi)=>{
+    const order=shuffle(q.o.map((t,k)=>k));
+    return `<div class="q" data-q="${qi}"><div class="qtext"><span class="n">Q${qi+1}</span>${q.q}</div>${order.map(k=>`<button class="opt" data-k="${k}">${q.o[k]}</button>`).join("")}<div class="expl"></div></div>`}).join("");
+  qs.querySelectorAll(".q").forEach(div=>{
+    const q=c.quiz[+div.dataset.q];
+    div.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{
+      const k=+btn.dataset.k, ok=k===q.a;
+      div.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(+b.dataset.k===q.a)b.classList.add("correct")});
+      if(!ok)btn.classList.add("wrong");
+      const ex=div.querySelector(".expl");ex.innerHTML=(ok?"<b style='color:var(--green)'>Correct.</b> ":"<b style='color:var(--red)'>Not quite.</b> ")+q.e;ex.classList.add("show");
+      answered++; if(ok)correct++;
+      $("#score").textContent=`${correct} / ${c.quiz.length}`;
+      if(answered===c.quiz.length){
+        const pct=correct/c.quiz.length, pass=pct>=.75;
+        state[c.id]={best:Math.max(pct,(state[c.id]||{}).best||0),last:pct};save();renderNav($("#search").value);
+        const r=$("#result");
+        r.className="result show "+(pass?"pass":"fail");
+        r.innerHTML=pass?`✓ ${Math.round(pct*100)}% — chapter complete.`:`${Math.round(pct*100)}% — review the topics you missed and retry (75% to pass).`;
+      }
+    });
+  });
+}
+
+function highlight(term){
+  const re=new RegExp("("+term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");
+  document.querySelectorAll(".secBody").forEach(b=>{
+    if(b.textContent.toLowerCase().includes(term.toLowerCase())){
+      b.parentElement.open=true;
+      const walker=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+      nodes.forEach(n=>{if(re.test(n.nodeValue)){const s=document.createElement("span");s.innerHTML=n.nodeValue.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(re,'<span class="hl">$1</span>');n.replaceWith(s)}re.lastIndex=0});
+    }
+  });
+}
+
+function route(){
+  const id=(location.hash||"#home").slice(1);
+  const c=CH.find(x=>x.id===id);
+  if(c)renderChapter(c);else renderHome();
+  renderNav($("#search").value);
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+$("#search").addEventListener("input",e=>{renderNav(e.target.value)});
+$("#search").addEventListener("keydown",e=>{if(e.key==="Enter"){const t=e.target.value.trim();const c=CH.find(c=>c.sections.some(s=>(s.t+s.b).toLowerCase().includes(t.toLowerCase())));if(c){if(location.hash==="#"+c.id){renderChapter(c)}else location.hash=c.id;closeNav()}}});
+function closeNav(){$("#nav").classList.remove("open");$("#backdrop").classList.remove("show")}
+$("#menuBtn").onclick=()=>{$("#nav").classList.toggle("open");$("#backdrop").classList.toggle("show")};
+$("#backdrop").onclick=closeNav;
+document.addEventListener("click",e=>{if(e.target.closest("#navList .navItem"))closeNav()});
+route();
+
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+(function(){
+  const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  let dismissed=false;try{dismissed=localStorage.getItem("fctmInstallX")==="1"}catch(e){}
+  if(ios&&!standalone&&!dismissed)document.getElementById("install").classList.add("show");
+  document.getElementById("installX").onclick=()=>{document.getElementById("install").classList.remove("show");try{localStorage.setItem("fctmInstallX","1")}catch(e){}};
+})();
+</script>
+</body>
+</html>
